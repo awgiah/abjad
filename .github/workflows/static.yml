@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة أبجد هوز (عربي/إنجليزي)</title>
+    <style>
+        /* ======================================= */
+        /* تنسيقات حاسبة أبجد هوز الأساسية */
+        /* ======================================= */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            text-align: right;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+        h1 {
+            color: #17a2b8;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .input-row {
+            width: 98%;
+            max-width: 600px;
+            margin: 0 auto 15px;
+            padding: 12px;
+            background-color: #e8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .abjad-container {
+            width: 98%;
+            max-width: 800px;
+            margin: 15px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .abjad-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .abjad-table th, .abjad-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+        .abjad-table th {
+            background-color: #17a2b8;
+            color: white;
+            font-size: 1em;
+        }
+        #inputChar {
+            flex-grow: 1;
+            padding: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            border: 2px solid #17a2b8;
+            border-radius: 4px;
+            max-width: 400px;
+        }
+        
+        #calculatorButton {
+            width: auto; 
+            padding: 8px 10px; 
+            height: 40px; 
+            font-size: 1em;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box; 
+        }
+        
+        #calculatorButton:hover {
+            background-color: #218838;
+        }
+
+        #calculatorButton::after {
+            content: none !important;
+        }
+        #calculatorButton {
+            text-indent: 0 !important;
+            white-space: normal !important;
+            overflow: visible !important;
+        }
+
+        .result-cell {
+            font-weight: bold;
+            color: #333;
+            background-color: #e8f9fa;
+        }
+        .label-text {
+            color: #17a2b8;
+            font-size: 1em;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .verbal-table {
+            max-width: 100%;
+            margin-top: 20px;
+            table-layout: fixed;
+        }
+        .verbal-table th:first-child, .verbal-table td:first-child { width: 40%; }
+        .verbal-table th:last-child, .verbal-table td:last-child { width: 60%; }
+        .highlight-cell {
+            background-color: #ffc107 !important;
+            color: #000;
+            font-weight: bold;
+        }
+        .classification-table th {
+            font-size: 1em;
+        }
+
+        /* ======================================= */
+        /* التعديل: تصميم الآلة الحاسبة بملء الشاشة وتعديل الأزرار */
+        /* ======================================= */
+        .calculator-popup {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            width: 100%;
+            height: 100%;
+            
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            
+            background-color: rgba(0, 0, 0, 0.9); 
+            
+            z-index: 2000;
+            direction: ltr; 
+        }
+
+        /* حاوية الآلة الحاسبة الفعلية لتصميم iPhone */
+        #calculator .calc-content {
+            width: 300px; /* ⬅️ تكبير عرض الآلة الحاسبة */
+            padding: 12px; /* ⬅️ زيادة التباعد الداخلي */
+            background-color: #000; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            position: relative; 
+        }
+        
+        /* نمط شاشة الآلة الحاسبة */
+        #calcDisplay {
+            width: 100%;
+            height: 70px; /* ⬅️ تكبير ارتفاع الشاشة */
+            margin-bottom: 12px; /* ⬅️ زيادة المسافة */
+            text-align: right;
+            font-size: 3.5em; /* ⬅️ تكبير حجم الخط للشاشة */
+            color: #fff; /* ⬅️ اللون الأبيض */
+            background-color: transparent; 
+            border: none;
+            padding: 0 12px; /* ⬅️ زيادة التباعد الداخلي */
+            box-sizing: border-box;
+            font-weight: 500; /* ⬅️ **تم التعديل: زيادة سماكة الخط ليصبح أكثر وضوحاً** */
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px; /* ⬅️ زيادة المسافة بين الأزرار */
+        }
+
+        .buttons button {
+            width: 65px; /* ⬅️ تكبير عرض الأزرار */
+            height: 65px; /* ⬅️ تكبير ارتفاع الأزرار */
+            border-radius: 50%; 
+            font-size: 1.6em; /* ⬅️ تكبير حجم خط الأزرار */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 500;
+            /* ⬅️ التأكد من توسيط النص داخل الزر */
+            padding: 0; 
+            text-indent: 0;
+            white-space: normal;
+            overflow: hidden; /* لمنع أي انحرافات غير مرغوبة */
+        }
+
+        /* أزرار الأرقام */
+        .buttons button:not(.func-btn):not(.operator-btn) {
+            background-color: #333;
+            color: #fff;
+        }
+        .buttons button:not(.func-btn):not(.operator-btn):hover {
+            background-color: #555;
+        }
+
+        /* أزرار العمليات */
+        .operator-btn {
+            background-color: #FF9500; 
+            color: #fff;
+        }
+        .operator-btn:hover {
+            background-color: #e08b00;
+        }
+        
+        /* أزرار الوظائف الخاصة */
+        .func-btn {
+            background-color: #a6a6a6;
+            color: #000;
+        }
+        .func-btn:hover {
+            background-color: #b0b0b0;
+        }
+        
+        /* زر الإغلاق الجديد (X) في مكان C */
+        .close-btn-new {
+            background-color: #ff3b30; 
+            color: white;
+        }
+
+        /* زر C الجديد وزر 0 الجديد هما الآن أزرار عادية */
+        .zero-btn {
+            grid-column: span 1 !important; 
+            width: 65px !important; /* ⬅️ متطابق مع حجم الأزرار الأخرى */
+            border-radius: 50% !important; 
+            padding-left: 0 !important; 
+            justify-content: center !important; 
+        }
+    </style>
+</head>
+<body>
+    <h1>🌟 حاسبة الجمل 🌟</h1>
+    
+    <div class="input-row">
+        <label for="inputChar" class="label-text"></label>
+        <input type="text" id="inputChar" onkeyup="calculateAbjad()">
+        <button id="calculatorButton">الحاسبة</button>
+    </div>
+
+    <div id="calculator" class="calculator-popup">
+        <div class="calc-content"> 
+            <input type="text" id="calcDisplay" value="0" disabled>
+            
+            <div class="buttons">
+                <button id="closeCalculator" class="func-btn close-btn-new">X</button> 
+                <button class="func-btn" onclick="toggleSign()">+/-</button>
+                <button class="func-btn" onclick="appendToDisplay('%')">%</button>
+                <button class="operator-btn" onclick="appendToDisplay('÷')">÷</button> 
+
+                <button onclick="appendToDisplay('7')">7</button>
+                <button onclick="appendToDisplay('8')">8</button>
+                <button onclick="appendToDisplay('9')">9</button>
+                <button class="operator-btn" onclick="appendToDisplay('×')">×</button>
+
+                <button onclick="appendToDisplay('4')">4</button>
+                <button onclick="appendToDisplay('5')">5</button>
+                <button onclick="appendToDisplay('6')">6</button>
+                <button class="operator-btn" onclick="appendToDisplay('-')">−</button>
+
+                <button onclick="appendToDisplay('1')">1</button>
+                <button onclick="appendToDisplay('2')">2</button>
+                <button onclick="appendToDisplay('3')">3</button>
+                <button class="operator-btn" onclick="appendToDisplay('+')">+</button>
+
+                <button class="func-btn clear-btn zero-btn" onclick="clearDisplay()">C</button> 
+                <button class="zero-btn" onclick="appendToDisplay('0')">0</button> 
+                <button class="zero-btn" onclick="appendToDisplay('.')">.</button>
+                <button class="operator-btn" onclick="calculateResult()">=</button>
+            </div>
+        </div> 
+    </div>
+    
+    <div class="abjad-container">
+        <table class="abjad-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الصغرى</th>
+                    <th>الوسطى</th>
+                    <th>الكبرى</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="font-weight:bold; background-color:#f0f0f0;">المجموع</td>
+                    <td id="resultValueSmall" class="result-cell">0</td>
+                    <td id="resultValueMedium" class="result-cell">0</td>
+                    <td id="resultValueLarge" class="result-cell">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="abjad-container verbal-table-container">
+        <table class="abjad-table verbal-table">
+            <thead>
+                <tr>
+                    <th>التقسيم اللفظي</th>
+                    <th>القيمة اللفظية</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="resultVerbal" class="result-cell">...</td>
+                    <td id="resultVerbalValue" class="result-cell">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="abjad-container">
+        <table class="abjad-table classification-table" id="luminousTable">
+            <thead>
+                <tr>
+                    <th colspan="7">الحروف النورانية</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="luminousTable-cell-0" class="result-cell">أ/1</td>
+                    <td id="luminousTable-cell-1" class="result-cell">هـ/2</td>
+                    <td id="luminousTable-cell-2" class="result-cell">ح/3</td>
+                    <td id="luminousTable-cell-3" class="result-cell">ط/4</td>
+                    <td id="luminousTable-cell-4" class="result-cell">ي/5</td>
+                    <td id="luminousTable-cell-5" class="result-cell">ك/6</td>
+                    <td id="luminousTable-cell-6" class="result-cell">ل/7</td>
+                </tr>
+                <tr>
+                    <td id="luminousTable-cell-7" class="result-cell">م/8</td>
+                    <td id="luminousTable-cell-8" class="result-cell">ن/9</td>
+                    <td id="luminousTable-cell-9" class="result-cell">س/10</td>
+                    <td id="luminousTable-cell-10" class="result-cell">ع/11</td>
+                    <td id="luminousTable-cell-11" class="result-cell">ص/12</td>
+                    <td id="luminousTable-cell-12" class="result-cell">ق/13</td>
+                    <td id="luminousTable-cell-13" class="result-cell">ر/14</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="abjad-container">
+        <table class="abjad-table classification-table" id="darkTable">
+            <thead>
+                <tr>
+                    <th colspan="7">الحروف الظلامية</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="darkTable-cell-0" class="result-cell">ب/1</td>
+                    <td id="darkTable-cell-1" class="result-cell">ج/2</td>
+                    <td id="darkTable-cell-2" class="result-cell">د/3</td>
+                    <td id="darkTable-cell-3" class="result-cell">و/4</td>
+                    <td id="darkTable-cell-4" class="result-cell">ز/5</td>
+                    <td id="darkTable-cell-5" class="result-cell">ف/6</td>
+                    <td id="darkTable-cell-6" class="result-cell">ش/7</td>
+                </tr>
+                <tr>
+                    <td id="darkTable-cell-7" class="result-cell">ت/8</td>
+                    <td id="darkTable-cell-8" class="result-cell">ث/9</td>
+                    <td id="darkTable-cell-9" class="result-cell">خ/10</td>
+                    <td id="darkTable-cell-10" class="result-cell">ذ/11</td>
+                    <td id="darkTable-cell-11" class="result-cell">ظ/12</td>
+                    <td id="darkTable-cell-12" class="result-cell">ض/13</td>
+                    <td id="darkTable-cell-13" class="result-cell">غ/14</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <script>
+        // ===================================================================
+        // 0. دالة لإخفاء الآلة الحاسبة ❌
+        // ===================================================================
+        function hideCalculator() {
+            document.getElementById('calculator').style.display = 'none';
+        }
+        
+        // ===================================================================
+        // 1. جداول وقواعد القيم الأساسية (حاسبة أبجد هوز العربية)
+        // ===================================================================
+        const abjadOrder = [
+            'ا', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط',
+            'ي', 'ك', 'ل', 'م', 'ن', 'س', 'ع', 'ف', 'ص',
+            'ق', 'ر', 'ش', 'ت', 'ث', 'خ', 'ذ', 'ض', 'ظ', 'غ'
+        ];
+        const charMap = {
+            'ى': 'ي',
+            'هـ': 'ه', 'ة': 'ه'
+        };
+        function prepareChar(char) {
+            char = char.trim().toLowerCase();
+            return charMap[char] || char;
+        }
+        const abjadLargeValues = {
+            'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ء': 1,
+            'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+            'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+            'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+        };
+        const abjadMediumValues = {};
+        abjadOrder.forEach((char, index) => {
+            abjadMediumValues[char] = index + 1;
+        });
+        abjadMediumValues['أ'] = 1; abjadMediumValues['إ'] = 1; abjadMediumValues['آ'] = 1; abjadMediumValues['ء'] = 1;
+
+        const verbalNames = {
+            'ا': 'ألف',
+            'ب': 'با', 'ج': 'جيم', 'د': 'دال', 'ه': 'ها',
+            'و': 'واو', 'ز': 'زاي', 'ح': 'حا', 'ط': 'طا',
+            'ي': 'يا', 'ك': 'كاف', 'ل': 'لام', 'م': 'ميم', 'ن': 'نون', 'س': 'سين', 'ع': 'عين', 'ف': 'فا', 'ص': 'صاد',
+            'ق': 'قاف', 'ر': 'را', 'ش': 'شين', 'ت': 'تا', 'ث': 'ثا', 'خ': 'خا', 'ذ': 'ذال', 'ض': 'ضاد', 'ظ': 'ظا', 'غ': 'غين'
+        };
+        const allTablesData = [
+            { id: 'luminousTable', keys: ['ا', 'ه', 'ح', 'ط', 'ي', 'ك', 'ل', 'م', 'ن', 'س', 'ع', 'ص', 'ق', 'ر'] },
+            { id: 'darkTable', keys: ['ب', 'ج', 'د', 'و', 'ز', 'ف', 'ش', 'ت', 'ث', 'خ', 'ذ', 'ض', 'ظ', 'غ'] }
+        ];
+
+        // ===================================================================
+        // 2. جداول وقواعد القيم الإنجليزية (المُضافة)
+        // ===================================================================
+        const englishAbjad = 'abcdefghijklmnopqrstuvwxyz';
+
+        function generateEnglishAbjadValues() {
+            const englishValues = { small: {}, medium: {}, large: {} };
+            
+            // تهيئة القيم الكبرى بناءً على القواعد المطلوبة
+            const largeSequence = [
+                1, 2, 3, 4, 5, 6, 7, 8, 9,        // A-I
+                10, 20, 30, 40, 50, 60, 70, 80, 90, // J-R
+                100, 200, 300, 400, 500, 600, 700, 800 // S-Z (توقفنا عند 800 للحرف Z)
+            ];
+
+            for (let i = 0; i < englishAbjad.length; i++) {
+                const char = englishAbjad[i];
+                const index = i + 1; // 1-26
+
+                // 1. Small Value (1-9 cycle)
+                englishValues.small[char] = (index - 1) % 9 + 1;
+
+                // 2. Medium Value (1-26 sequential)
+                englishValues.medium[char] = index;
+
+                // 3. Large Value (من التسلسل المحدد)
+                englishValues.large[char] = largeSequence[i] || 0; // استخدام التسلسل
+            }
+            
+            return englishValues;
+        }
+
+        const englishValues = generateEnglishAbjadValues();
+
+        // ===================================================================
+        // 3. دوال الحساب (العربي)
+        // ===================================================================
+        function calculateGematria(word, valueMap) {
+            let total = 0;
+            const cleanWord = word.trim();
+            for (const char of cleanWord) {
+                const preparedChar = prepareChar(char);
+                total += valueMap[preparedChar] || 0;
+            }
+            return total;
+        }
+        
+        function calculateSmall(word) {
+            let total = 0;
+            const cleanWord = word.trim();
+            for (const char of cleanWord) {
+                const preparedChar = prepareChar(char);
+                const largeValue = abjadLargeValues[preparedChar] || 0;
+                let smallValue = 0;
+
+                if (largeValue > 0) {
+                    if (largeValue < 10) {
+                        smallValue = largeValue;
+                    } else if (largeValue < 100) {
+                        smallValue = largeValue / 10;
+                    } else if (largeValue < 1000) {
+                        smallValue = largeValue / 100;
+                    } else {
+                         smallValue = largeValue / 1000;
+                    }
+                 }
+                total += smallValue;
+            }
+            return total;
+        }
+
+        // ===================================================================
+        // 4. دالة الحساب للحروف الإنجليزية
+        // ===================================================================
+        function calculateEnglishGematria(word) {
+            let smallTotal = 0;
+            let mediumTotal = 0;
+            let largeTotal = 0;
+            
+            const cleanWord = word.trim();
+            for (const char of cleanWord) {
+                const lowerChar = char.toLowerCase();
+                
+                // التأكد من أن الحرف إنجليزي
+                if (englishAbjad.includes(lowerChar)) {
+                    smallTotal += englishValues.small[lowerChar] || 0;
+                    mediumTotal += englishValues.medium[lowerChar] || 0;
+                    largeTotal += englishValues.large[lowerChar] || 0;
+                }
+            }
+            return { small: smallTotal, medium: mediumTotal, large: largeTotal };
+        }
+
+        // ===================================================================
+        // 5. دالة التظليل والتحديث
+        // ===================================================================
+        function updateHighlighting(input) {
+            document.querySelectorAll('.highlight-cell').forEach(el => el.classList.remove('highlight-cell'));
+
+            // إزالة الحروف الإنجليزية
+            const arabicInput = input.replace(/[a-zA-Z]/g, ''); 
+            const cleanInput = arabicInput.trim();
+            const inputChars = Array.from(cleanInput).map(prepareChar);
+
+            allTablesData.forEach(tableInfo => {
+                tableInfo.keys.forEach((key, index) => {
+                    if (inputChars.includes(key)) {
+                         const cell = document.getElementById(`${tableInfo.id}-cell-${index}`);
+                        if (cell) cell.classList.add('highlight-cell');
+                    }
+                });
+            });
+        }
+        
+        // ===================================================================
+        // 6. دالة الحساب الرئيسية الموحدة
+        // ===================================================================
+        function calculateAbjad() {
+            const input = document.getElementById('inputChar').value;
+            
+            // فصل الإدخال إلى عربي وإنجليزي
+            const arabicText = input.replace(/[a-zA-Z]/g, '');
+            const englishText = input.replace(/[^a-zA-Z]/g, '');
+
+            // 1. حساب الجمل العربية
+            const arabicLarge = calculateGematria(arabicText, abjadLargeValues);
+            const arabicMedium = calculateGematria(arabicText, abjadMediumValues);
+            const arabicSmall = calculateSmall(arabicText);
+
+            // 2. حساب الجمل الإنجليزية
+            const englishResult = calculateEnglishGematria(englishText);
+
+            // 3. عرض المجموع الكلي (عربي + إنجليزي)
+            document.getElementById('resultValueLarge').textContent = arabicLarge + englishResult.large;
+            document.getElementById('resultValueMedium').textContent = arabicMedium + englishResult.medium;
+            document.getElementById('resultValueSmall').textContent = arabicSmall + englishResult.small;
+
+            // 4. حساب التقسيم اللفظي (للعربية فقط)
+            const resultVerbal = document.getElementById('resultVerbal');
+            const resultVerbalValue = document.getElementById('resultVerbalValue');
+
+            if (!arabicText.trim()) {
+                resultVerbal.textContent = '...';
+                resultVerbalValue.textContent = '0';
+            } else {
+                let verbalString = '';
+                let totalVerbalValue = 0;
+
+                for (const char of arabicText) {
+                    const preparedChar = prepareChar(char);
+                    const verbalName = verbalNames[preparedChar];
+                    
+                    if (verbalName) {
+                        verbalString += verbalName + ' ';
+                        totalVerbalValue += calculateGematria(verbalName, abjadLargeValues);
+                    }
+                }
+
+                resultVerbal.textContent = verbalString.trim() || 'لا يوجد';
+                resultVerbalValue.textContent = totalVerbalValue;
+            }
+            
+            // 5. تحديث التظليل
+            updateHighlighting(arabicText);
+        }
+
+        // ===================================================================
+        // 7. وظائف الآلة الحاسبة (Calculator Functions) - في النطاق العام
+        // ===================================================================
+        
+        function appendToDisplay(value) {
+            const calcDisplay = document.getElementById('calcDisplay');
+            let jsValue = value;
+            if (value === '÷') jsValue = '/';
+            if (value === '×') jsValue = '*';
+
+            if (calcDisplay.value === '0' && value !== '.') {
+                calcDisplay.value = value;
+            } else {
+                const currentNumber = calcDisplay.value.split(/[\+\-\*\/%]/).pop();
+                if (value === '.' && currentNumber.includes('.')) return;
+                
+                const lastChar = calcDisplay.value.slice(-1);
+                const operators = ['+', '-', '×', '÷', '%'];
+                if (operators.includes(lastChar) && operators.includes(value)) {
+                    calcDisplay.value = calcDisplay.value.slice(0, -1) + value;
+                    return;
+                }
+
+                calcDisplay.value += value;
+            }
+        }
+
+        function clearDisplay() {
+            document.getElementById('calcDisplay').value = '0';
+        }
+
+        function toggleSign() {
+            const calcDisplay = document.getElementById('calcDisplay');
+            try {
+                let currentValue = calcDisplay.value;
+                if (currentValue === 'Error' || currentValue === '0' || currentValue === '') return;
+
+                const regex = /(-?\d+\.?\d*)$/;
+                const match = currentValue.match(regex);
+
+                if (match) {
+                    const numberStr = match[1];
+                    const number = parseFloat(numberStr);
+
+                    if (!isNaN(number)) {
+                        const toggledNumber = -number;
+                        calcDisplay.value = currentValue.replace(regex, toggledNumber.toString());
+                    }
+                }
+            } catch (e) {
+                calcDisplay.value = 'Error';
+            }
+        }
+
+        function calculateResult() {
+            const calcDisplay = document.getElementById('calcDisplay');
+            try {
+                let expression = calcDisplay.value.replace(/×/g, '*').replace(/÷/g, '/');
+                expression = expression.replace(/(\d+)%/g, '($1/100)');
+
+                let result = eval(expression);
+                
+                if (result === Infinity || result === -Infinity || isNaN(result)) {
+                    calcDisplay.value = 'Error';
+                } else {
+                    calcDisplay.value = parseFloat(result.toFixed(8));
+                }
+            } catch (error) {
+                calcDisplay.value = 'Error';
+            }
+        }
+        
+        // ===================================================================
+        // 8. تهيئة الأحداث (Event Listeners) - يتم تشغيلها بعد تحميل DOM
+        // ===================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculatorPopup = document.getElementById('calculator');
+            const calculatorButton = document.getElementById('calculatorButton');
+            const closeButton = document.getElementById('closeCalculator'); 
+            const calcDisplay = document.getElementById('calcDisplay');
+            const calcButtons = calculatorPopup.querySelectorAll('.buttons button');
+            const calcContent = calculatorPopup.querySelector('.calc-content');
+
+
+            // تعطيل النقر المزدوج
+            calcButtons.forEach(button => {
+                button.addEventListener('dblclick', function(event) {
+                    event.preventDefault(); 
+                    event.stopPropagation(); 
+                });
+            });
+
+
+            // ربط زر الإغلاق بالدالة
+            closeButton.addEventListener('click', hideCalculator);
+            
+            // تهيئة زر الحاسبة للفتح
+            calculatorButton.addEventListener('click', function(event) {
+                event.stopPropagation();
+                if (calculatorPopup.style.display === 'flex') {
+                    hideCalculator();
+                } else {
+                    calculatorPopup.style.display = 'flex'; 
+                    calcDisplay.value = '0';
+                }
+            });
+
+            // إخفاء الآلة الحاسبة عند الضغط على الخلفية السوداء 
+            calculatorPopup.addEventListener('click', function(event) {
+                if (event.target === calculatorPopup) {
+                    hideCalculator();
+                }
+            });
+
+
+            // تشغيل حساب أبجد هوز الأولي
+            calculateAbjad(); 
+        });
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
+    
+  </body>
+  
+</html>
